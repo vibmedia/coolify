@@ -15,7 +15,9 @@ beforeEach(function () {
     Queue::fake();
 });
 
-it('treats Sentinel as enabled for regular servers even when the legacy flag and metrics are disabled', function () {
+// vibmedia fork patch: upstream treats Sentinel as mandatory and ignores is_sentinel_enabled, so a
+// container removed on purpose was recreated by ServerCheckJob and ServerManagerJob within a minute.
+it('honours the Sentinel setting for regular servers: a disabled flag keeps Sentinel off', function () {
     DB::table('instance_settings')->insert(['id' => 0]);
     $user = User::factory()->create();
     $server = Server::factory()->create([
@@ -24,6 +26,20 @@ it('treats Sentinel as enabled for regular servers even when the legacy flag and
     $server->settings->update([
         'is_metrics_enabled' => false,
         'is_sentinel_enabled' => false,
+    ]);
+
+    expect($server->fresh()->isSentinelEnabled())->toBeFalse();
+});
+
+it('keeps Sentinel on for regular servers while the setting is enabled', function () {
+    DB::table('instance_settings')->insert(['id' => 0]);
+    $user = User::factory()->create();
+    $server = Server::factory()->create([
+        'team_id' => $user->teams()->first()->id,
+    ]);
+    $server->settings->update([
+        'is_metrics_enabled' => false,
+        'is_sentinel_enabled' => true,
     ]);
 
     expect($server->fresh()->isSentinelEnabled())->toBeTrue();

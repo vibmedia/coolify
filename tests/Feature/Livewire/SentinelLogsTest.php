@@ -21,9 +21,10 @@ beforeEach(function () {
     $this->server = Server::factory()->create(['team_id' => $team->id]);
 });
 
-it('shows Sentinel status and logs when the legacy flag and metrics are disabled', function (bool $recentHeartbeat) {
+// vibmedia fork patch: Sentinel follows the is_sentinel_enabled setting, so these cases run with it on.
+it('shows Sentinel status and logs when Sentinel is enabled and metrics are disabled', function (bool $recentHeartbeat) {
     $this->server->sentinelHeartbeat(isReset: ! $recentHeartbeat);
-    $this->server->settings()->update(['is_sentinel_enabled' => false, 'is_metrics_enabled' => false]);
+    $this->server->settings()->update(['is_sentinel_enabled' => true, 'is_metrics_enabled' => false]);
 
     Livewire::withQueryParams(['server_uuid' => $this->server->uuid])
         ->test(Logs::class)
@@ -36,7 +37,7 @@ it('shows Sentinel status and logs when the legacy flag and metrics are disabled
 it('shows Sentinel status independently of optional metrics', function (bool $metricsEnabled, bool $recentHeartbeat) {
     $this->server->sentinelHeartbeat(isReset: ! $recentHeartbeat);
     $this->server->settings()->update([
-        'is_sentinel_enabled' => false,
+        'is_sentinel_enabled' => true,
         'is_metrics_enabled' => $metricsEnabled,
     ]);
 

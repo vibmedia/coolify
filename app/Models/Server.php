@@ -1619,7 +1619,10 @@ $siteAddress {
 
     public function isSentinelEnabled(): bool
     {
-        return ! $this->isBuildServer()
+        // vibmedia fork patch: honour the is_sentinel_enabled setting. Upstream ignores it, so a
+        // Sentinel container removed on purpose is recreated by ServerCheckJob and ServerManagerJob.
+        return (bool) $this->settings->is_sentinel_enabled
+            && ! $this->isBuildServer()
             && ! $this->isSwarm()
             && ! $this->isForceDisabled()
             && ! $this->isTransferredAway();
